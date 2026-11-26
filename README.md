@@ -2,7 +2,7 @@
 
 **Make long-running AI agents keep their own record, so you can catch up in two minutes after hours away.**
 
-A drop-in protocol for [Claude Code](https://claude.com/claude-code): a progress file, a decision queue, two small hooks and a `/zoomout` command. Plain markdown and bash. No dependencies, no service, nothing leaves your machine.
+A drop-in protocol for [Claude Code](https://claude.com/claude-code): a progress file, a decision queue, two small hooks and a `/brief` command. Plain markdown and bash. No dependencies, no service, nothing leaves your machine.
 
 ```bash
 # from the root of your repo
@@ -15,7 +15,7 @@ curl -fsSL https://raw.githubusercontent.com/olegnagroup/paper-trail/main/instal
 
 Give a frontier model a few hours of autonomous work and the output is often good. Understanding what happened is the hard part.
 
-The usual fix is to ask the model to "zoom out" and explain. That helps, but by then the model is working from a context window that has filled up, degraded and probably been compacted. Compaction keeps conclusions and drops the reasoning: the options it rejected, why it changed course, what it wasn't sure about. You get a confident summary of a story the model only partly remembers.
+The usual fix is to ask the model to step back and explain. That helps, but by then the model is working from a context window that has filled up, degraded and probably been compacted. Compaction keeps conclusions and drops the reasoning: the options it rejected, why it changed course, what it wasn't sure about. You get a confident summary of a story the model only partly remembers.
 
 Agents also fail in two predictable ways on long tasks: they declare the job done too early, and they stop halfway and leave the next session to guess where things stand.
 
@@ -29,7 +29,7 @@ Move memory out of the context window, and make the agent write it while the fac
 | `DECISIONS.md` | One queue for anything that needs a human. Each item has context, options, a recommendation and what it blocks. You answer inline; the agent keeps working on everything else. |
 | SessionStart hook | Feeds the progress file, open decisions and recent commits into every new session, **including right after compaction**. The agent restarts from the record instead of from a lossy summary. |
 | Stop hook | If the agent changed files or made commits but `PROGRESS.md` is older than that work, it can't end its turn. It gets sent back once to write things down, then it's allowed to stop. |
-| `/zoomout` | A two-minute brief built from the files and git, not from the model's memory of the conversation. If something isn't written down, it says so. |
+| `/brief` | A two-minute brief built from the files and git, not from the model's memory of the conversation. If something isn't written down, it says so. |
 | `PROTOCOL.md` | Eight short rules, imported into your `CLAUDE.md`, that tell the agent how to use all of the above. |
 
 The Stop hook is what makes this work. Instructions alone drift over a long session; a gate that checks the files on disk doesn't.
@@ -38,7 +38,7 @@ The Stop hook is what makes this work. Instructions alone drift over a long sess
 
 Each piece maps to a published result.
 
-**Context degrades as it grows.** Chroma tested 18 models, including GPT-4.1, Claude 4, Gemini 2.5 and Qwen3, and found that "model performance varies significantly as input length changes, even on simple tasks" ([Context Rot](https://www.trychroma.com/research/context-rot)). Earlier work showed models use information in the middle of long contexts worse than information at the start or end ([Lost in the Middle](https://arxiv.org/abs/2307.03172)). A late zoom-out runs on exactly the context that is least reliable.
+**Context degrades as it grows.** Chroma tested 18 models, including GPT-4.1, Claude 4, Gemini 2.5 and Qwen3, and found that "model performance varies significantly as input length changes, even on simple tasks" ([Context Rot](https://www.trychroma.com/research/context-rot)). Earlier work showed models use information in the middle of long contexts worse than information at the start or end ([Lost in the Middle](https://arxiv.org/abs/2307.03172)). A late recap runs on exactly the context that is least reliable.
 
 **Notes outside the window beat memory inside it.** Anthropic's context engineering guidance describes structured note-taking, where "the agent regularly writes notes persisted to memory outside of the context window", with examples like a `NOTES.md` file and Claude playing Pokémon across thousands of steps ([Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)).
 
@@ -56,7 +56,7 @@ paper-trail packages those ideas into something you can install in one line, and
 2. **Work.** The agent logs each meaningful step in `PROGRESS.md` as it goes. Anything that needs you goes into `DECISIONS.md`, and the agent moves on to unblocked work.
 3. **Compaction.** The hook fires again, so the agent carries on from the record.
 4. **Stop.** The Stop hook compares your working tree and any new commits against `PROGRESS.md`. Out of date means one trip back to update it.
-5. **You return.** Run `/zoomout`, answer the open decisions in `DECISIONS.md`, and let it continue.
+5. **You return.** Run `/brief`, answer the open decisions in `DECISIONS.md`, and let it continue.
 
 ## What gets installed
 
@@ -65,7 +65,7 @@ CLAUDE.md                              + one import line for the protocol
 PROGRESS.md                            created if missing
 DECISIONS.md                           created if missing
 .claude/settings.json                  SessionStart + Stop hooks merged in (existing settings kept)
-.claude/commands/zoomout.md
+.claude/commands/brief.md
 .claude/paper-trail/PROTOCOL.md
 .claude/paper-trail/hooks/session-start.sh
 .claude/paper-trail/hooks/stop.sh

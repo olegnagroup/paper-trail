@@ -20,7 +20,7 @@ echo "# Existing rules" >CLAUDE.md
 "$ROOT/install.sh" >/dev/null
 expect "progress created" "$(test -f PROGRESS.md && echo y)" y
 expect "decisions created" "$(test -f DECISIONS.md && echo y)" y
-expect "zoomout installed" "$(test -f .claude/commands/zoomout.md && echo y)" y
+expect "brief installed" "$(test -f .claude/commands/brief.md && echo y)" y
 expect "claude.md keeps old content" "$(head -1 CLAUDE.md)" "# Existing rules"
 expect "claude.md imports protocol" "$(grep -c '@.claude/paper-trail/PROTOCOL.md' CLAUDE.md)" 1
 
