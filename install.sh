@@ -3,7 +3,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/olegnagroup/paper-trail/main/install.sh | bash
 # or, from a clone:  /path/to/paper-trail/install.sh
 # Safe to re-run: it never overwrites PROGRESS.md, DECISIONS.md or your existing settings.
-# Re-running does refresh the hook scripts, protocol and /brief to the latest version.
+# Re-running does refresh the hook scripts, protocol and /catchup to the latest version.
 set -euo pipefail
 
 # Everything lives in main(), so a download cut off midway runs nothing.
@@ -41,8 +41,8 @@ main() {
   chmod +x "$PT/hooks/"*.sh
   fetch templates/PROTOCOL.md "$PT/PROTOCOL.md"
   printf 'state/\n' >"$PT/.gitignore"
-  fetch commands/brief.md ".claude/commands/brief.md"
-  say "hooks, protocol and /brief installed in .claude/"
+  fetch commands/catchup.md ".claude/commands/catchup.md"
+  say "hooks, protocol and /catchup installed in .claude/"
 
   # Register the hooks before touching any of your files, so a settings problem shows up early.
   local SETTINGS=".claude/settings.json"
@@ -104,7 +104,7 @@ except BaseException:
   fi
 
   echo
-  echo "Done. Start a Claude Code session in this repo, then try /brief."
+  echo "Done. Start a Claude Code session in this repo, then try /catchup."
   echo "Turn it off for one session with PAPER_TRAIL_OFF=1."
 }
 
