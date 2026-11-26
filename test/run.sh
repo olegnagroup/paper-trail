@@ -28,6 +28,22 @@ expect "claude.md imports protocol" "$(grep -c '@.claude/paper-trail/PROTOCOL.md
 expect "re-run: import not duplicated" "$(grep -c '@.claude/paper-trail/PROTOCOL.md' CLAUDE.md)" 1
 expect "re-run: hooks not duplicated" "$(grep -c 'stop.sh' .claude/settings.json)" 1
 
+# A repo with its own hooks/ and templates/ dirs must not be used as the install source.
+P="$(mktemp -d)"
+mkdir -p "$P/hooks" "$P/templates"
+echo "echo not-paper-trail" >"$P/hooks/stop.sh"
+(cd "$P" && PAPER_TRAIL_RAW="file://$ROOT" bash <"$ROOT/install.sh" >/dev/null 2>&1)
+expect "piped install ignores user's own hooks dir" "$(grep -q 'paper-trail Stop hook' "$P/.claude/paper-trail/hooks/stop.sh" 2>/dev/null && echo real)" real
+rm -rf "$P"
+
+# Broken settings.json: install keeps going and leaves the file untouched.
+B="$(mktemp -d)"
+mkdir -p "$B/.claude"
+printf '{"a": 1,}\n' >"$B/.claude/settings.json"
+(cd "$B" && "$ROOT/install.sh" >/dev/null 2>&1); expect "bad settings.json: install exits 0" $? 0
+expect "bad settings.json: left untouched" "$(cat "$B/.claude/settings.json")" '{"a": 1,}'
+rm -rf "$B"
+
 git add -A && git commit -qm install
 export CLAUDE_PROJECT_DIR="$T"
 START=.claude/paper-trail/hooks/session-start.sh
